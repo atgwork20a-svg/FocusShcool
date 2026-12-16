@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>FocusShcool — Фокус, Тамагочи и Расписание</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-2: #1b2642;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 16px; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(19, 27, 49, 0.9); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 18px; margin-bottom: 12px; position: sticky; top: 10px; z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #090d16;
+    }
+    .brand h1 { font-size: 18px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 600;
+    }
+    .streak-pill { border-color: rgba(34, 211, 238, 0.45); color: #67e8f9; }
+
+    button, input, select { font-family: inherit; color: var(--text); }
+    button {
+      background: var(--surface-2); border: 1px solid var(--border); padding: 9px 14px;
+      border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    button:hover { background: #243359; }
+    button.primary { background: linear-gradient(135deg, var(--accent), #4f46e5); border: none; color: #fff; }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    button.small { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .guide-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(19, 27, 49, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 14px; margin-bottom: 14px; font-size: 12px; color: var(--muted);
+    }
+    .guide-strip.collapsed .guide-inline-text { display: none; }
+    .guide-inline-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 16px; border-radius: 12px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--muted); font-weight: 700;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--accent); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card h2 { font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card h3 { font-size: 14px; margin-bottom: 8px; color: #cbd5e1; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .pet-stage {
+      background: radial-gradient(circle at center, rgba(99,102,241,0.22), rgba(15,23,42,0.85));
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center;
+    }
+    .pet-avatar { font-size: 70px; line-height: 1.1; margin: 8px auto; display: inline-block; }
+
+    .xp-bar-wrap {
+      width: 100%; height: 12px; background: #0b1020; border-radius: 999px;
+      overflow: hidden; border: 1px solid var(--border); margin: 10px 0 6px;
+    }
+    .xp-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease;
+    }
+
+    .timer-display {
+      font-size: 50px; font-weight: 800; font-variant-numeric: tabular-nums;
+      text-align: center; margin: 14px 0 16px;
+    }
+
+    .compact-time-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+
+    .status-banner {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;
+      background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.25); color: #bae6fd;
+    }
+    .status-banner.good { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0; }
+    .status-banner.warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .status-banner.bad { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+
+    .pet-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pet-choice {
+      padding: 10px 8px; border-radius: 12px; text-align: center;
+      background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .pet-choice.selected { border-color: var(--accent-2); background: rgba(34,211,238,0.12); }
+
+    .perks-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .perk-tag {
+      font-size: 12px; padding: 7px 10px; border-radius: 9px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0;
+    }
+    .perk-tag.next {
+      background: rgba(99, 102, 241, 0.16); border-color: rgba(99, 102, 241, 0.45); color: #c7d2fe;
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    input, select {
+      width: 100%; background: #0b1020; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 13px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+    .task-item, .routine-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .task-item.done { opacity: 0.58; text-decoration: line-through; }
+
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+    .badge.static { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
+    .badge.prio-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge.prio-med { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge.prio-low { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+    .calendar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .day-cell {
+      border-radius: 12px; padding: 12px; border: 1px solid var(--border); background: #0e162b;
+      min-height: 140px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .day-cell.load-low { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+    .day-cell.load-med { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.11); }
+    .day-cell.load-high { border-color: rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.14); }
+    .day-cell.load-over { border-color: #f43f5e; background: rgba(244, 63, 94, 0.24); }
+
+    .day-events { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .mini-ev {
+      font-size: 11px; padding: 4px 6px; border-radius: 6px;
+      background: rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mini-ev.is-static { border-left: 3px solid var(--accent-2); }
+
+    .plan-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      background: var(--surface-2); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); max-width: 480px; width: 100%; padding: 20px;
+    }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .auth-tab { flex: 1; padding: 8px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: 700; }
+    .auth-tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">FS</div>
+        <div>
+          <h1>FocusShcool</h1>
+          <span>Таймер фокуса, тамагочи и баланс нагрузки</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="pill streak-pill" id="streakBadge">⚡ Серия: 0 дн.</div>
+        <div class="pill" id="userBadge">👤 Гость</div>
+        <button class="small" id="openAuthBtn">Аккаунт</button>
+        <button class="small" id="installHelpBtn">На рабочий стол</button>
+      </div>
+    </header>
+
+    <div class="guide-strip collapsed" id="guideStrip">
+      <button type="button" class="small" id="toggleGuideBtn">Справка</button>
+      <span class="guide-inline-text" id="guideInlineText">
+        Аккаунт и код переноса — в «Аккаунт» • Задачи и расписание — в «Календарь и Задачи» и «Помощник расписания» • Рост питомца рассчитан на 100+ часов фокуса.
+      </span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="focus">🎯 Фокус и Тамагочи</button>
+      <button class="tab-btn" data-tab="planner">📅 Календарь и Задачи</button>
+      <button class="tab-btn" data-tab="assistant">🧠 Помощник расписания</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section class="panel active" id="tab-focus">
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <span>Тамагочи</span>
+            <span class="badge" id="petStageBadge">Этап 1/8</span>
+          </h2>
+
+          <div class="pet-selector" id="petSelector"></div>
+
+          <div class="pet-stage">
+            <div class="muted" id="petMoodText">Настроение: Спокойное</div>
+            <div class="pet-avatar" id="petAvatar">🥚</div>
+            <div><strong id="petNameDisplay">Глим</strong> • Уровень <span id="petLevelDisplay">1</span></div>
+            <div class="xp-bar-wrap">
+              <div class="xp-bar-fill" id="xpBarFill"></div>
+            </div>
+            <div class="muted" id="xpText">0 / 120 XP</div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <label for="petCustomName">Имя питомца</label>
+            <div style="display:flex; gap:8px;">
+              <input id="petCustomName" type="text" placeholder="Введите имя питомца" />
+              <button class="small" id="savePetNameBtn">Сохранить</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <h3>Бонусы уровней</h3>
+            <div class="perks-list" id="perksList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Таймер фокуса</h2>
+
+          <div class="status-banner" id="focusStatusBanner">
+            Готов к сессии. При переключении вкладки или уходе из окна срабатывает контроль фокуса.
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label for="focusTaskSelect">Задача</label>
+            <select id="focusTaskSelect"></select>
+          </div>
+
+          <div class="compact-time-row">
+            <div>
+              <label for="focusHoursInput">Часы</label>
+              <input id="focusHoursInput" type="number" min="0" max="24" value="0" />
+            </div>
+            <div>
+              <label for="focusMinutesInput">Минуты</label>
+              <input id="focusMinutesInput" type="number" min="0" max="180" value="25" />
+            </div>
+            <div>
+              <label for="focusSecondsInput">Секунды</label>
+              <input id="focusSecondsInput" type="number" min="0" max="59" value="0" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="distractionModeSelect">Режим контроля отвлечений</label>
+            <select id="distractionModeSelect">
+              <option value="strict">Строгий (пауза + штраф 15 XP при уходе)</option>
+              <option value="gentle">Мягкий (пауза без штрафа XP)</option>
+            </select>
+          </div>
+
+          <div class="timer-display" id="timerDisplay">00:25:00</div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button class="primary" id="startTimerBtn">▶ Начать фокус</button>
+            <button id="pauseTimerBtn">⏸ Пауза</button>
+            <button class="danger" id="resetTimerBtn">↺ Сброс</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section class="panel" id="tab-planner">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Добавить задачу</h2>
+          <form id="addTaskForm">
+            <div class="form-grid">
+              <div>
+                <label for="taskTitle">Название задачи</label>
+                <input id="taskTitle" type="text" placeholder="Например: Алгебра — параграф 12" required />
+              </div>
+              <div>
+                <label for="taskDuration">Длительность (часы)</label>
+                <input id="taskDuration" type="number" step="0.25" min="0.25" max="12" value="1.5" required />
+              </div>
+              <div>
+                <label for="taskDeadline">Дедлайн</label>
+                <input id="taskDeadline" type="date" required />
+              </div>
+              <div>
+                <label for="taskOrder">Порядок</label>
+                <select id="taskOrder">
+                  <option value="1">1 — Сначала</option>
+                  <option value="2" selected>2 — Средний</option>
+                  <option value="3">3 — Потом</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 10px;">
+              <label for="taskComment">Заметка</label>
+              <input id="taskComment" type="text" placeholder="Необязательно" />
+            </div>
+            <button type="submit" class="primary">+ Добавить задачу</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Добавить статичное занятие (еженедельно)</h2>
+          <form id="addStaticForm">
+            <div class="form-grid">
+              <div>
+                <label for="staticTitle">Занятие</label>
+                <input id="staticTitle" type="text" placeholder="Например: Репетитор" required />
+              </div>
+              <div>
+                <label for="staticWeekday">День недели</label>
+                <select id="staticWeekday">
+                  <option value="1">Понедельник</option>
+                  <option value="2">Вторник</option>
+                  <option value="3">Среда</option>
+                  <option value="4">Четверг</option>
+                  <option value="5">Пятница</option>
+                  <option value="6">Суббота</option>
+                  <option value="0">Воскресенье</option>
+                </select>
+              </div>
+              <div>
+                <label for="staticTime">Время</label>
+                <input id="staticTime" type="time" value="16:30" required />
+              </div>
+              <div>
+                <label for="staticHours">Часы</label>
+                <input id="staticHours" type="number" step="0.5" min="0.5" max="8" value="1.5" required />
+              </div>
+            </div>
+            <button type="submit">+ Добавить занятие</button>
+          </form>
+          <div id="staticList" style="margin-top: 12px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Календарь нагрузки (14 дней)</span>
+          <span class="muted">Лимит: <span id="maxDailyHoursLabel">4.0</span> ч</span>
+        </h2>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <label for="dailyCapInput" style="margin:0;">Лимит часов в день:</label>
+          <input id="dailyCapInput" type="number" step="0.5" min="1" max="12" value="4" style="width:90px;" />
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Список задач</h2>
+        <div id="tasksList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section class="panel" id="tab-assistant">
+      <div class="card">
+        <h2>Помощник распределения нагрузки</h2>
+        <div id="overloadDiagnosis" class="status-banner"></div>
+        <button class="primary" id="generatePlansBtn">✨ Сформировать варианты расписания</button>
+      </div>
+      <div class="grid-3" id="plansContainer"></div>
+    </section>
+  </div>
+
+  <!-- AUTH / SYNC MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h2 style="margin-bottom:8px;">Аккаунт и перенос прогресса</h2>
+      <p class="muted" style="margin-bottom:12px;">
+        Сохраняет аккаунт на этом устройстве. Для переноса на другое устройство сформируйте код на текущем устройстве и загрузите его на другом.
+      </p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="modeRegisterTab">Регистрация</button>
+        <button type="button" class="auth-tab" id="modeLoginTab">Вход</button>
+      </div>
+
+      <form id="authForm">
+        <div style="margin-bottom:10px;">
+          <label for="authLogin">Email или логин аккаунта</label>
+          <input id="authLogin" type="text" placeholder="student@example.com или user123" required />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="authPassword">Пароль / код аккаунта</label>
+          <input id="authPassword" type="password" placeholder="Минимум 4 символа" required />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="authDisplayName">Имя для отображения</label>
+          <input id="authDisplayName" type="text" placeholder="Например: Артём" />
+        </div>
+        <div id="authMessage" class="muted" style="margin-bottom:10px; color:#fde68a;"></div>
+        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="small danger" id="logoutBtn">Выйти в гостя</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="small" id="closeAuthBtn">Закрыть</button>
+            <button type="submit" class="small primary" id="submitAuthBtn">Зарегистрировать</button>
+          </div>
+        </div>
+      </form>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+
+      <div>
+        <label for="syncCodeBox">Код переноса прогресса между устройствами</label>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" class="small" id="exportSyncBtn">Сформировать код</button>
+          <button type="button" class="small primary" id="importSyncBtn">Загрузить из кода</button>
+        </div>
+        <input id="syncCodeBox" type="text" placeholder="Вставьте код переноса и нажмите «Загрузить из кода»" />
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL ON DESKTOP / MOBILE MODAL -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal">
+      <h2 style="margin-bottom:10px;">Как вывести на рабочий стол / экран</h2>
+      <ul style="padding-left:18px; font-size:13px; color:#cbd5e1; display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+        <li><strong>macOS (Safari):</strong> откройте страницу в Safari → в верхнем меню нажмите <strong>Файл → Добавить в Dock</strong>.</li>
+        <li><strong>macOS (Chrome):</strong> меню ⋮ → <strong>Сохранить и поделиться → Создать ярлык</strong> (или <em>Установить страницу как приложение</em>).</li>
+        <li><strong>Windows (Chrome / Edge):</strong> меню ⋮ (или …) → <strong>Сохранить и поделиться → Создать ярлык</strong> / <strong>Установить это приложение</strong>.</li>
+        <li><strong>iPhone / iPad (Safari):</strong> нажмите кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой) → пролистайте вниз и выберите <strong>«На экран „Домой“»</strong>.</li>
+        <li><strong>Android (Chrome):</strong> нажмите меню ⋮ в правом верхнем углу → <strong>«Добавить на главный экран»</strong> или <strong>«Установить приложение»</strong>.</li>
+      </ul>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="small primary" id="closeInstallBtn">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PET_TYPES = [
+      { id: "spark", name: "Искра-зверёк", trait: "Любознательный", stages: ["🥚", "🐣", "🐥", "🦊", "🐺", "🐉", "🌟", "👑"] },
+      { id: "sprout", name: "Лесной дух", trait: "Упорный", stages: ["🌱", "🌿", "🍀", "🦔", "🦌", "🦉", "🌳", "✨"] },
+      { id: "astro", name: "Космо-кот", trait: "Собранный", stages: ["🛸", "👾", "🐱", "🚀", "🪐", "☄️", "🌌", "🔱"] }
+    ];
+
+    const STAGES_META = [
+      { title: "Старт", reqXp: 0, bonus: "Бонус: базовое начисление XP за сессии и задачи" },
+      { title: "Этап 2", reqXp: 120, bonus: "Бонус: +5% XP за сессии от 25 минут" },
+      { title: "Этап 3", reqXp: 480, bonus: "Бонус: усиленная аура концентрации питомца" },
+      { title: "Этап 4", reqXp: 1200, bonus: "Бонус: +10% XP за серию от 3 дней" },
+      { title: "Этап 5", reqXp: 2400, bonus: "Бонус: защита ритма серии" },
+      { title: "Этап 6", reqXp: 3900, bonus: "Бонус: +15% XP при сдаче задач до дедлайна" },
+      { title: "Этап 7", reqXp: 5100, bonus: "Бонус: ускоренный рост серии" },
+      { title: "Этап 8 (100+ ч)", reqXp: 6000, bonus: "Бонус: +25% XP и корона концентрации" }
+    ];
+
+    const ACCOUNTS_KEY = "focusshcool_accounts_v1";
+    const ACTIVE_ACCOUNT_KEY = "focusshcool_active_account_v1";
+    const GUEST_STATE_KEY = "focusshcool_guest_state_v1";
+
+    // Compact collapsible guide bar
+    const guideStrip = document.getElementById("guideStrip");
+    const toggleGuideBtn = document.getElementById("toggleGuideBtn");
+    toggleGuideBtn.addEventListener("click", () => {
+      const isCollapsed = guideStrip.classList.toggle("collapsed");
+      toggleGuideBtn.textContent = isCollapsed ? "Справка" : "Скрыть";
+    });
+
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function defaultState() {
+      return {
+        pet: { typeId: "spark", customName: "Глим", xp: 0, mood: "Спокойное" },
+        streak: { count: 0, lastFocusDate: "" },
+        dailyCapHours: 4,
+        staticRoutines: [],
+        tasks: []
+      };
+    }
+
+    function normalizeState(rawObj) {
+      const def = defaultState();
+      if (!rawObj || typeof rawObj !== "object") return def;
+      return {
+        pet: {
+          typeId: PET_TYPES.some(p => p.id === rawObj.pet?.typeId) ? rawObj.pet.typeId : def.pet.typeId,
+          customName: typeof rawObj.pet?.customName === "string" && rawObj.pet.customName.trim() ? rawObj.pet.customName.trim() : def.pet.customName,
+          xp: Math.max(0, Number(rawObj.pet?.xp) || 0),
+          mood: typeof rawObj.pet?.mood === "string" ? rawObj.pet.mood : def.pet.mood
+        },
+        streak: {
+          count: Math.max(0, Number(rawObj.streak?.count) || 0),
+          lastFocusDate: typeof rawObj.streak?.lastFocusDate === "string" ? rawObj.streak.lastFocusDate : ""
+        },
+        dailyCapHours: Number(rawObj.dailyCapHours) > 0 ? Number(rawObj.dailyCapHours) : def.dailyCapHours,
+        staticRoutines: Array.isArray(rawObj.staticRoutines) ? rawObj.staticRoutines : [],
+        tasks: Array.isArray(rawObj.tasks) ? rawObj.tasks : []
+      };
+    }
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    let accounts = loadAccounts();
+    let activeAccountLogin = localStorage.getItem(ACTIVE_ACCOUNT_KEY) || "";
+
+    function loadCurrentState() {
+      if (activeAccountLogin && accounts[activeAccountLogin]) {
+        return normalizeState(accounts[activeAccountLogin].state);
+      }
+      try {
+        const raw = localStorage.getItem(GUEST_STATE_KEY);
+        return normalizeState(raw ? JSON.parse(raw) : null);
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadCurrentState();
+
+    function saveState() {
+      if (activeAccountLogin) {
+        accounts = loadAccounts();
+        if (!accounts[activeAccountLogin]) {
+          accounts[activeAccountLogin] = {
+            login: activeAccountLogin,
+            password: "",
+            displayName: activeAccountLogin,
+            state: defaultState()
+          };
+        }
+        accounts[activeAccountLogin].state = normalizeState(state);
+        saveAccounts(accounts);
+      } else {
+        localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(normalizeState(state)));
+      }
+      renderAll();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    function getStageIndex(xp) {
+      let idx = 0;
+      for (let i = 0; i < STAGES_META.length; i++) {
+        if (xp >= STAGES_META[i].reqXp) idx = i;
+      }
+      return idx;
+    }
+
+    function getPetObj() {
+      return PET_TYPES.find(p => p.id === state.pet.typeId) || PET_TYPES[0];
+    }
+
+    function updateStreakOnFocus() {
+      const today = todayISO(0);
+      const yesterday = todayISO(-1);
+      if (state.streak.lastFocusDate === today) return;
+      state.streak.count = state.streak.lastFocusDate === yesterday ? state.streak.count + 1 : 1;
+      state.streak.lastFocusDate = today;
+    }
+
+    function setBanner(msg, mode = "") {
+      const el = document.getElementById("focusStatusBanner");
+      el.textContent = msg;
+      el.className = `status-banner ${mode}`.trim();
+    }
+
+    function addXp(amount, reason = "") {
+      state.pet.xp = Math.max(0, state.pet.xp + amount);
+      state.pet.mood = amount >= 0 ? "Вдохновлённое" : "Настороженное";
+      if (amount > 0) updateStreakOnFocus();
+      saveState();
+      if (reason) setBanner(reason, amount < 0 ? "warn" : "good");
+    }
+
+    let timerInterval = null;
+    let totalSessionSec = 25 * 60;
+    let remainingSec = 25 * 60;
+    let timerRunning = false;
+    let violationsCount = 0;
+    let lastViolationTs = 0;
+
+    function formatHMS(sec) {
+      const sTotal = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sTotal / 3600).toString().padStart(2, "0");
+      const m = Math.floor((sTotal % 3600) / 60).toString().padStart(2, "0");
+      const s = (sTotal % 60).toString().padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function getConfiguredSeconds() {
+      const h = Math.max(0, Math.min(24, Number(document.getElementById("focusHoursInput").value) || 0));
+      const m = Math.max(0, Math.min(180, Number(document.getElementById("focusMinutesInput").value) || 0));
+      const s = Math.max(0, Math.min(59, Number(document.getElementById("focusSecondsInput").value) || 0));
+      const total = h * 3600 + m * 60 + s;
+      return total > 0 ? total : 10;
+    }
+
+    function syncInputsToTimer() {
+      if (timerRunning) return;
+      totalSessionSec = getConfiguredSeconds();
+      remainingSec = totalSessionSec;
+      document.getElementById("timerDisplay").textContent = formatHMS(remainingSec);
+    }
+
+    ["focusHoursInput", "focusMinutesInput", "focusSecondsInput"].forEach(id => {
+      document.getElementById(id).addEventListener("change", syncInputsToTimer);
+    });
+
+    document.getElementById("startTimerBtn").addEventListener("click", () => {
+      if (timerRunning) return;
+      if (remainingSec <= 0) syncInputsToTimer();
+      timerRunning = true;
+      setBanner("Сессия запущена! Не переключайте вкладку.");
+      timerInterval = setInterval(() => {
+        if (!timerRunning) return;
+        remainingSec -= 1;
+        document.getElementById("timerDisplay").textContent = formatHMS(remainingSec);
+
+        if (remainingSec <= 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          const earnedXp = Math.max(1, Math.round(totalSessionSec / 60));
+          const completedHours = totalSessionSec / 3600;
+
+          const selectedTaskId = document.getElementById("focusTaskSelect").value;
+          const task = state.tasks.find(t => t.id === selectedTaskId);
+          if (task) {
+            task.hours = Math.max(0, Number((task.hours - completedHours).toFixed(2)));
+            if (task.hours === 0) task.done = true;
+          }
+
+          syncInputsToTimer();
+          addXp(earnedXp, `Сессия завершена! Питомец получил +${earnedXp} XP.`);
+        }
+      }, 1000);
+    });
+
+    document.getElementById("pauseTimerBtn").addEventListener("click", () => {
+      if (!timerRunning) return;
+      timerRunning = false;
+      clearInterval(timerInterval);
+      setBanner("Таймер на паузе.", "warn");
+    });
+
+    document.getElementById("resetTimerBtn").addEventListener("click", () => {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      violationsCount = 0;
+      syncInputsToTimer();
+      setBanner("Таймер сброшен.");
+    });
+
+    function handleFocusLost() {
+      if (!timerRunning) return;
+      const now = Date.now();
+      if (now - lastViolationTs < 800) return;
+      lastViolationTs = now;
+      timerRunning = false;
+      clearInterval(timerInterval);
+      violationsCount += 1;
+      const mode = document.getElementById("distractionModeSelect").value;
+      if (mode === "strict") {
+        addXp(-15, `Уход из фокуса (#${violationsCount}). Таймер на паузе, -15 XP.`);
+      } else {
+        state.pet.mood = "Ждёт возвращения";
+        saveState();
+        setBanner(`Переключение вкладки (#${violationsCount}). Таймер на паузе.`, "warn");
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) handleFocusLost();
+    });
+    window.addEventListener("blur", () => {
+      setTimeout(() => {
+        if (!document.hasFocus()) handleFocusLost();
+      }, 50);
+    });
+
+    document.getElementById("addStaticForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("staticTitle").value.trim();
+      const weekday = Number(document.getElementById("staticWeekday").value);
+      const time = document.getElementById("staticTime").value;
+      const hours = Number(document.getElementById("staticHours").value);
+      if (!title || !hours) return;
+      state.staticRoutines.push({ id: `sr-${Date.now()}`, title, weekday, time, hours });
+      e.target.reset();
+      document.getElementById("staticTime").value = "16:30";
+      document.getElementById("staticHours").value = "1.5";
+      saveState();
+    });
+
+    document.getElementById("addTaskForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("taskTitle").value.trim();
+      const hours = Number(document.getElementById("taskDuration").value);
+      const deadline = document.getElementById("taskDeadline").value;
+      const order = Number(document.getElementById("taskOrder").value);
+      const comment = document.getElementById("taskComment").value.trim();
+      if (!title || !hours || !deadline) return;
+      const defaultDate = deadline < todayISO(0) ? todayISO(0) : deadline;
+      state.tasks.push({
+        id: `t-${Date.now()}`, title, hours, deadline, order, comment, done: false, scheduledDate: defaultDate
+      });
+      e.target.reset();
+      document.getElementById("taskDeadline").value = todayISO(3);
+      document.getElementById("taskDuration").value = "1.5";
+      saveState();
+    });
+
+    document.getElementById("dailyCapInput").addEventListener("change", e => {
+      state.dailyCapHours = Math.max(1, Math.min(12, Number(e.target.value) || 4));
+      saveState();
+    });
+
+    function getStaticHoursForDate(dateStr) {
+      const wd = new Date(`${dateStr}T12:00:00`).getDay();
+      return state.staticRoutines.filter(r => r.weekday === wd).reduce((s, r) => s + Number(r.hours), 0);
+    }
+
+    function getDayLoad(dateStr) {
+      const staticItems = state.staticRoutines
+        .filter(r => new Date(`${dateStr}T12:00:00`).getDay() === r.weekday)
+        .map(r => ({ label: `${r.time} ${r.title}`, hours: Number(r.hours), isStatic: true }));
+      const taskItems = state.tasks
+        .filter(t => !t.done && t.scheduledDate === dateStr)
+        .map(t => ({ label: t.title, hours: Number(t.hours), isStatic: false }));
+      const totalHours = [...staticItems, ...taskItems].reduce((s, x) => s + x.hours, 0);
+      return { totalHours, items: [...staticItems, ...taskItems] };
+    }
+
+    function buildScheduleProposals() {
+      const cap = state.dailyCapHours;
+      const dates = Array.from({ length: 14 }, (_, i) => todayISO(i));
+      const activeTasks = state.tasks.filter(t => !t.done);
+      const strategies = [
+        { id: "s1", title: "Вариант 1: По дедлайнам", desc: "Сначала срочные задачи с выравниванием пиков.", sortFn: (a, b) => a.deadline.localeCompare(b.deadline) || a.order - b.order },
+        { id: "s2", title: "Вариант 2: По порядку", desc: "Учитывает порядок 1 → 2 → 3 и статичные занятия.", sortFn: (a, b) => a.order - b.order || a.deadline.localeCompare(b.deadline) },
+        { id: "s3", title: "Вариант 3: Плавный разгон", desc: "Равномерно распределяет крупные задачи.", sortFn: (a, b) => b.hours - a.hours || a.deadline.localeCompare(b.deadline) }
+      ];
+      return strategies.map(strat => {
+        const loadMap = {};
+        dates.forEach(d => { loadMap[d] = getStaticHoursForDate(d); });
+        const assignment = {};
+        [...activeTasks].sort(strat.sortFn).forEach(task => {
+          const pool = dates.filter(d => d <= task.deadline);
+          const candidates = pool.length > 0 ? pool : dates;
+          let bestDate = candidates[0];
+          let bestScore = Infinity;
+          for (const d of candidates) {
+            const proj = loadMap[d] + Number(task.hours);
+            const score = proj + (proj > cap ? (proj - cap) * 10 : 0);
+            if (score < bestScore) { bestScore = score; bestDate = d; }
+          }
+          assignment[task.id] = bestDate;
+          loadMap[bestDate] += Number(task.hours);
+        });
+        return {
+          ...strat,
+          assignment,
+          maxLoad: Number(Math.max(...dates.map(d => loadMap[d]), 0).toFixed(1)),
+          avgLoad: Number((dates.reduce((s, d) => s + loadMap[d], 0) / dates.length).toFixed(1)),
+          overloadedDaysCount: dates.filter(d => loadMap[d] > cap).length
+        };
+      });
+    }
+
+    function renderAssistant(customMsg = "") {
+      const diag = document.getElementById("overloadDiagnosis");
+      if (customMsg) {
+        diag.className = "status-banner good";
+        diag.textContent = customMsg;
+        return;
+      }
+      const hasAnyItems = state.tasks.some(t => !t.done) || state.staticRoutines.length > 0;
+      if (!hasAnyItems) {
+        diag.className = "status-banner";
+        diag.textContent = "Календарь пуст. Добавьте задачи во вкладке «Календарь и Задачи».";
+        return;
+      }
+      const cap = state.dailyCapHours;
+      const overDays = Array.from({ length: 14 }, (_, i) => todayISO(i)).filter(d => getDayLoad(d).totalHours > cap);
+      if (overDays.length === 0) {
+        diag.className = "status-banner good";
+        diag.textContent = `Нагрузка в норме: ни один день из 14 не превышает ${cap} ч.`;
+      } else {
+        diag.className = "status-banner bad";
+        diag.textContent = `Перегруженных дней: ${overDays.length} (${overDays.join(", ")}). Лимит ${cap} ч превышен.`;
+      }
+    }
+
+    document.getElementById("generatePlansBtn").addEventListener("click", () => {
+      const plans = buildScheduleProposals();
+      const container = document.getElementById("plansContainer");
+      container.innerHTML = "";
+      plans.forEach(plan => {
+        const card = document.createElement("div");
+        card.className = "plan-card";
+        card.innerHTML = `
+          <div>
+            <h3>${plan.title}</h3>
+            <p class="muted" style="margin-bottom:10px;">${plan.desc}</p>
+            <div style="font-size:13px;">
+              <div>📊 Средняя: <strong>${plan.avgLoad} ч/день</strong></div>
+              <div>📈 Максимум: <strong>${plan.maxLoad} ч</strong></div>
+              <div>⚠️ Перегружено дней: <strong>${plan.overloadedDaysCount}</strong></div>
+            </div>
+          </div>
+          <button class="primary small apply-plan-btn">Применить это расписание</button>
+        `;
+        card.querySelector(".apply-plan-btn").addEventListener("click", () => {
+          state.tasks.forEach(t => { if (!t.done && plan.assignment[t.id]) t.scheduledDate = plan.assignment[t.id]; });
+          saveState();
+          renderAssistant(`Применён «${plan.title}». Календарь обновлён.`);
+        });
+        container.appendChild(card);
+      });
+    });
+
+    function renderAll() {
+      document.getElementById("streakBadge").textContent = `⚡ Серия: ${state.streak.count} дн.`;
+      const activeAcc = activeAccountLogin && accounts[activeAccountLogin] ? accounts[activeAccountLogin] : null;
+      document.getElementById("userBadge").textContent = activeAcc
+        ? `👤 ${activeAcc.displayName || activeAcc.login}`
+        : "👤 Гость";
+
+      const petSelector = document.getElementById("petSelector");
+      petSelector.innerHTML = "";
+      PET_TYPES.forEach(p => {
+        const div = document.createElement("div");
+        div.className = `pet-choice ${p.id === state.pet.typeId ? "selected" : ""}`;
+        div.innerHTML = `<div style="font-size:24px;">${p.stages[0]}</div><div style="font-size:12px;font-weight:700;">${p.name}</div>`;
+        div.addEventListener("click", () => { state.pet.typeId = p.id; saveState(); });
+        petSelector.appendChild(div);
+      });
+
+      const petObj = getPetObj();
+      const stageIdx = getStageIndex(state.pet.xp);
+      const stageMeta = STAGES_META[stageIdx];
+      const nextMeta = STAGES_META[stageIdx + 1];
+
+      document.getElementById("petStageBadge").textContent = `Этап ${stageIdx + 1}/${STAGES_META.length}`;
+      document.getElementById("petMoodText").textContent = `Настроение: ${state.pet.mood} • Характер: ${petObj.trait}`;
+      document.getElementById("petAvatar").textContent = petObj.stages[stageIdx] || petObj.stages[petObj.stages.length - 1];
+      document.getElementById("petNameDisplay").textContent = state.pet.customName || petObj.name;
+      const petNameInput = document.getElementById("petCustomName");
+      if (document.activeElement !== petNameInput) petNameInput.value = state.pet.customName || "";
+      document.getElementById("petLevelDisplay").textContent = stageIdx + 1;
+
+      if (nextMeta) {
+        const progress = Math.max(0, Math.min(100, ((state.pet.xp - stageMeta.reqXp) / (nextMeta.reqXp - stageMeta.reqXp)) * 100));
+        document.getElementById("xpBarFill").style.width = `${progress}%`;
+        document.getElementById("xpText").textContent = `${state.pet.xp} / ${nextMeta.reqXp} XP`;
+      } else {
+        document.getElementById("xpBarFill").style.width = "100%";
+        document.getElementById("xpText").textContent = `${state.pet.xp} XP`;
+      }
+
+      // Показываем только уже достигнутые уровни и ближайший следующий уровень
+      const perksEl = document.getElementById("perksList");
+      perksEl.innerHTML = "";
+      STAGES_META.forEach((m, i) => {
+        if (i > stageIdx + 1) return;
+        const isNext = i === stageIdx + 1;
+        const tag = document.createElement("div");
+        tag.className = `perk-tag ${isNext ? "next" : ""}`;
+        tag.textContent = isNext
+          ? `Следующий (${m.reqXp} XP): ${m.bonus}`
+          : `Открыто (${m.reqXp} XP): ${m.bonus}`;
+        perksEl.appendChild(tag);
+      });
+
+      const taskSelect = document.getElementById("focusTaskSelect");
+      const prevSelected = taskSelect.value;
+      const activeTasks = state.tasks.filter(t => !t.done);
+      taskSelect.innerHTML = `<option value="">Свободный фокус</option>`;
+      activeTasks.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = `${t.title} (${t.hours} ч)`;
+        taskSelect.appendChild(opt);
+      });
+      taskSelect.value = activeTasks.some(t => t.id === prevSelected) ? prevSelected : "";
+
+      const weekdayNames = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+      const staticList = document.getElementById("staticList");
+      staticList.innerHTML = state.staticRoutines.length ? "" : `<p class="muted">Статичных занятий пока нет.</p>`;
+      state.staticRoutines.forEach(sr => {
+        const row = document.createElement("div");
+        row.className = "routine-item";
+        row.innerHTML = `<div><span class="badge static">Каждую неделю</span> <strong>${sr.title}</strong> <span class="muted">• ${weekdayNames[sr.weekday]}, с ${sr.time} (${sr.hours} ч)</span></div><button class="small danger">Удалить</button>`;
+        row.querySelector("button").addEventListener("click", () => {
+          state.staticRoutines = state.staticRoutines.filter(x => x.id !== sr.id);
+          saveState();
+        });
+        staticList.appendChild(row);
+      });
+
+      const cap = state.dailyCapHours;
+      document.getElementById("dailyCapInput").value = cap;
+      document.getElementById("maxDailyHoursLabel").textContent = cap.toFixed(1);
+      const calGrid = document.getElementById("calendarGrid");
+      calGrid.innerHTML = "";
+      for (let i = 0; i < 14; i++) {
+        const dateStr = todayISO(i);
+        const dObj = new Date(`${dateStr}T12:00:00`);
+        const load = getDayLoad(dateStr);
+        const ratio = load.totalHours / cap;
+        let cls = "load-low";
+        if (ratio > 1.15) cls = "load-over";
+        else if (ratio > 0.95) cls = "load-high";
+        else if (ratio >= 0.55) cls = "load-med";
+        const cell = document.createElement("div");
+        cell.className = `day-cell ${cls}`;
+        cell.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <strong>${weekdayNames[dObj.getDay()]} ${dateStr.slice(5)}</strong>
+              <strong>${load.totalHours.toFixed(1)}ч</strong>
+            </div>
+            <div class="day-events">${load.items.map(it => `<div class="mini-ev ${it.isStatic ? "is-static" : ""}">${it.label} (${it.hours}ч)</div>`).join("")}</div>
+          </div>
+          <div class="muted" style="font-size:11px; margin-top:8px;">${load.totalHours > cap ? `Перегруз +${(load.totalHours - cap).toFixed(1)}ч` : `Свободно ${(cap - load.totalHours).toFixed(1)}ч`}</div>
+        `;
+        calGrid.appendChild(cell);
+      }
+
+      const tasksList = document.getElementById("tasksList");
+      tasksList.innerHTML = state.tasks.length ? "" : `<p class="muted">Задач пока нет. Добавьте задачу выше.</p>`;
+      state.tasks.forEach(t => {
+        const prioClass = t.order === 1 ? "prio-high" : t.order === 2 ? "prio-med" : "prio-low";
+        const row = document.createElement("div");
+        row.className = `task-item ${t.done ? "done" : ""}`;
+        row.innerHTML = `
+          <div style="flex:1; min-width:220px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px;">
+              <strong>${t.title}</strong>
+              <span class="badge ${prioClass}">Порядок ${t.order}</span>
+              <span class="badge">${t.hours} ч</span>
+              <span class="badge">Дедлайн: ${t.deadline}</span>
+              <span class="badge">В календаре: ${t.scheduledDate}</span>
+            </div>
+            ${t.comment ? `<div class="muted">${t.comment}</div>` : ""}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="small">${t.done ? "Вернуть" : "Готово (+25 XP)"}</button>
+            <button class="small danger">Удалить</button>
+          </div>
+        `;
+        const [doneBtn, delBtn] = row.querySelectorAll("button");
+        doneBtn.addEventListener("click", () => {
+          t.done = !t.done;
+          if (t.done) addXp(25, `Задача «${t.title}» выполнена! +25 XP.`);
+          else saveState();
+        });
+        delBtn.addEventListener("click", () => {
+          state.tasks = state.tasks.filter(x => x.id !== t.id);
+          saveState();
+        });
+        tasksList.appendChild(row);
+      });
+
+      renderAssistant();
+    }
+
+    document.getElementById("savePetNameBtn").addEventListener("click", () => {
+      const val = document.getElementById("petCustomName").value.trim();
+      state.pet.customName = val || getPetObj().name;
+      saveState();
+    });
+
+    let authMode = "register";
+    const authModal = document.getElementById("authModal");
+    const modeRegisterTab = document.getElementById("modeRegisterTab");
+    const modeLoginTab = document.getElementById("modeLoginTab");
+    const submitAuthBtn = document.getElementById("submitAuthBtn");
+    const authMessage = document.getElementById("authMessage");
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authMessage.textContent = "";
+      if (mode === "register") {
+        modeRegisterTab.classList.add("active");
+        modeLoginTab.classList.remove("active");
+        submitAuthBtn.textContent = "Зарегистрировать";
+      } else {
+        modeLoginTab.classList.add("active");
+        modeRegisterTab.classList.remove("active");
+        submitAuthBtn.textContent = "Войти";
+      }
+    }
+
+    modeRegisterTab.addEventListener("click", () => setAuthMode("register"));
+    modeLoginTab.addEventListener("click", () => setAuthMode("login"));
+
+    document.getElementById("openAuthBtn").addEventListener("click", () => {
+      authMessage.textContent = "";
+      const acc = activeAccountLogin && accounts[activeAccountLogin] ? accounts[activeAccountLogin] : null;
+      document.getElementById("authLogin").value = acc ? acc.login : "";
+      document.getElementById("authPassword").value = "";
+      document.getElementById("authDisplayName").value = acc ? (acc.displayName || "") : "";
+      authModal.classList.add("open");
+    });
+
+    document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
+
+    document.getElementById("authForm").addEventListener("submit", e => {
+      e.preventDefault();
+      accounts = loadAccounts();
+      const login = document.getElementById("authLogin").value.trim().toLowerCase();
+      const password = document.getElementById("authPassword").value;
+      const displayName = document.getElementById("authDisplayName").value.trim() || login;
+
+      if (!login || password.length < 4) {
+        authMessage.textContent = "Введите логин/email и пароль не короче 4 символов.";
+        return;
+      }
+
+      if (authMode === "register") {
+        if (accounts[login]) {
+          authMessage.textContent = "Такой аккаунт уже существует. Переключитесь на вкладку «Вход».";
+          return;
+        }
+        accounts[login] = {
+          login,
+          password,
+          displayName,
+          state: normalizeState(state)
+        };
+        saveAccounts(accounts);
+        activeAccountLogin = login;
+        localStorage.setItem(ACTIVE_ACCOUNT_KEY, login);
+        state = loadCurrentState();
+        authModal.classList.remove("open");
+        renderAll();
+      } else {
+        const existing = accounts[login];
+        if (!existing || existing.password !== password) {
+          authMessage.textContent = "Неверный логин или пароль.";
+          return;
+        }
+        if (displayName) existing.displayName = displayName;
+        saveAccounts(accounts);
+        activeAccountLogin = login;
+        localStorage.setItem(ACTIVE_ACCOUNT_KEY, login);
+        state = loadCurrentState();
+        authModal.classList.remove("open");
+        renderAll();
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      activeAccountLogin = "";
+      localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+      state = loadCurrentState();
+      authModal.classList.remove("open");
+      renderAll();
+    });
+
+    document.getElementById("exportSyncBtn").addEventListener("click", () => {
+      const payload = {
+        login: activeAccountLogin || "guest",
+        displayName: (activeAccountLogin && accounts[activeAccountLogin]?.displayName) || "Гость",
+        state: normalizeState(state)
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      document.getElementById("syncCodeBox").value = encoded;
+      authMessage.textContent = "Код переноса сгенерирован — скопируйте его и вставьте на другом устройстве.";
+    });
+
+    document.getElementById("importSyncBtn").addEventListener("click", () => {
+      const code = document.getElementById("syncCodeBox").value.trim();
+      if (!code) {
+        authMessage.textContent = "Сначала вставьте код переноса в поле ниже.";
+        return;
+      }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(code))));
+        state = normalizeState(decoded.state);
+        if (decoded.login && decoded.login !== "guest") {
+          accounts = loadAccounts();
+          const prev = accounts[decoded.login] || {};
+          accounts[decoded.login] = {
+            login: decoded.login,
+            password: prev.password || "synced-code",
+            displayName: decoded.displayName || prev.displayName || decoded.login,
+            state: normalizeState(state)
+          };
+          saveAccounts(accounts);
+          activeAccountLogin = decoded.login;
+          localStorage.setItem(ACTIVE_ACCOUNT_KEY, decoded.login);
+        }
+        saveState();
+        authMessage.textContent = "Прогресс успешно загружен из кода переноса.";
+      } catch {
+        authMessage.textContent = "Некорректный код переноса.";
+      }
+    });
+
+    const installModal = document.getElementById("installModal");
+    document.getElementById("installHelpBtn").addEventListener("click", () => installModal.classList.add("open"));
+    document.getElementById("closeInstallBtn").addEventListener("click", () => installModal.classList.remove("open"));
+
+    document.getElementById("taskDeadline").value = todayISO(3);
+    syncInputsToTimer();
+    renderAll();
+  </script>
+</body>
+</html>
